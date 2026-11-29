@@ -277,6 +277,18 @@ site_with_origin_and_source() {
   assert_equal "$(git -C site worktree list | wc -l | tr -d ' ')" 1
 }
 
+@test "cli/ingest: uses repo from the source's manifest as the project, not the manifest's name" {
+  site_with_origin_and_source
+  printf 'name: Strata\nrepo: strata\n' > source/.ops/config/manifest.yaml
+
+  run "$REPO/cli/ingest" --as-version 0.1.0 source
+  assert_success
+  assert_line "ingest strata 0.1.0: put into the repository site"
+  git -C site fetch -q origin published
+  run git -C site cat-file -e FETCH_HEAD:strata_versioned_docs/version-0.1.0/lib/greet.md
+  assert_success
+}
+
 @test "cli/ingest: refuses a missing version, a missing source, a source that names no project, a site that names no bot, and an unknown site system" {
   site_with_origin_and_source
 
