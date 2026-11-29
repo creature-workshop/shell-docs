@@ -44,8 +44,9 @@ unless it is the trunk's, named with `--trunk`:
 
 `cli/ingest` is the step a source repository's publish job triggers in the
 site's repository. It reads the source as its render left it: the project
-from the source's manifest, and the pages from where its docs declaration
-says, `.ops/docs` by default. It reads the site's own declarations for the
+from `repo` of the source's manifest, or from its `name` when the manifest
+has no `repo`, and the pages from where its docs declaration says,
+`.ops/docs` by default. It reads the site's own declarations for the
 rest: `system`, `site` and `site.trunk` of `.ops/config/docs.yaml`, and
 the bot's `name` and `email` from `.ops/config/bot.yaml`; a flag overrides
 any of them. It checks the site out through its site system, writes the

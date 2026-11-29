@@ -62,7 +62,8 @@ Flags:
   --source-job <name>  The render job's name, whose artifact is the source;
                        source.job of the declaration by default.
   --project <id>       The project the pages document, as the site names
-                       it; the source's manifest names it by default.
+                       it; repo of the source's manifest by default,
+                       else the name the manifest declares.
   --site <name>        The site system; site.system of the site's docs
                        declaration, else repository.
   --branch <name>      The branch of the repository site; site.branch of
@@ -369,9 +370,9 @@ download_artifact() {
 }
 
 : <<'FUN'
-Reads the source's declarations: the project is its manifest's name unless
---project gave one, and the pages are under the path its docs declaration
-names, .ops/docs by default. Exits, saying what is missing, when the
+Reads the source's declarations: the project is the one source_project
+prints unless --project gave one, and the pages are under the path its docs
+declaration names, .ops/docs by default. Exits, saying what is missing, when the
 source is not a directory, names no project, or has no pages where it says.
 FUN
 read_source() {
@@ -394,10 +395,18 @@ read_source() {
 }
 
 : <<'FUN'
-Prints the name the source's manifest declares, or nothing when the
-source has no manifest.
+Prints the name of the project the source documents. Uses repo from the
+source's manifest, or the manifest's name when it has no repo. Prints
+nothing when the source has no manifest.
+
+  manifest "name: Shellops", "repo: shellops"  ->  shellops
 FUN
 source_project() {
+  __source_project__repo="$(self__config__get manifest '.repo' '' "$SOURCE")"
+  if @defined "$__source_project__repo"; then
+    println "$__source_project__repo"
+    return 0
+  fi
   self__config__get manifest '.name' '' "$SOURCE"
 }
 
